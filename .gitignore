@@ -1,0 +1,9 @@
+.metadata/
+Relational/
+Shazam/
+french/
+org.enspd.afroshazam.atl/
+**/bin/
+**/test-bin/
+**/*.class
+*.log

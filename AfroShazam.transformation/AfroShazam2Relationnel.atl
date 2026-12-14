@@ -1,0 +1,94 @@
+-- @path AfroShazam=/org.enspd.afroshazam.model/model/Afroshazam.ecore
+-- @path Relationnel=/AfroShazam.metamodel/model/Relationnel.ecore
+
+module AfroShazam2Relationnel;
+create OUT : Relationnel from IN : AfroShazam;
+
+rule Plateforme2Schema {
+	from
+		p : AfroShazam!Plateforme
+	to
+		s : Relationnel!Schema (
+			name <- 'afroshazam_db',
+			tables <- Sequence {
+				thisModule.CreateArtisteTable(p),
+				thisModule.CreateMorceauTable(p),
+				thisModule.CreateParoleTable(p),
+				thisModule.CreateSessionTable(p)
+			}
+		)
+}
+
+lazy rule CreateArtisteTable {
+	from
+		p : AfroShazam!Plateforme
+	to
+		t : Relationnel!Table (
+			name <- 'artiste',
+			columns <- Sequence {
+				thisModule.CreateColumn('id', 'INT', true),
+				thisModule.CreateColumn('nom', 'VARCHAR(150)', false),
+				thisModule.CreateColumn('pays_origine', 'VARCHAR(100)', false)
+			}
+		)
+}
+
+lazy rule CreateMorceauTable {
+	from
+		p : AfroShazam!Plateforme
+	to
+		t : Relationnel!Table (
+			name <- 'morceau',
+			columns <- Sequence {
+				thisModule.CreateColumn('id', 'INT', true),
+				thisModule.CreateColumn('titre', 'VARCHAR(200)', false),
+				thisModule.CreateColumn('duree_secondes', 'INT', false),
+				thisModule.CreateColumn('empreinte_audio', 'TEXT', false),
+				thisModule.CreateColumn('genre', 'VARCHAR(50)', false),
+				thisModule.CreateColumn('artiste_id', 'INT', false)
+			}
+		)
+}
+
+lazy rule CreateParoleTable {
+	from
+		p : AfroShazam!Plateforme
+	to
+		t : Relationnel!Table (
+			name <- 'parole',
+			columns <- Sequence {
+				thisModule.CreateColumn('id', 'INT', true),
+				thisModule.CreateColumn('texte', 'TEXT', false),
+				thisModule.CreateColumn('langue', 'VARCHAR(50)', false),
+				thisModule.CreateColumn('seconde_debut', 'INT', false),
+				thisModule.CreateColumn('morceau_id', 'INT', false)
+			}
+		)
+}
+
+lazy rule CreateSessionTable {
+	from
+		p : AfroShazam!Plateforme
+	to
+		t : Relationnel!Table (
+			name <- 'session_reconnaissance',
+			columns <- Sequence {
+				thisModule.CreateColumn('id', 'INT', true),
+				thisModule.CreateColumn('score_confiance', 'FLOAT', false),
+				thisModule.CreateColumn('extrait_audio', 'TEXT', false),
+				thisModule.CreateColumn('morceau_detecte_id', 'INT', false)
+			}
+		)
+}
+
+rule CreateColumn(colName : String, colType : String, isPk : Boolean) {
+	to
+		c : Relationnel!Column (
+			name <- colName,
+			sqlType <- colType,
+			isPrimaryKey <- isPk
+		)
+	do {
+		c;
+	}
+}

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<relationnel:Schema xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:relationnel="http://www.enspd.cm/relationnel" name="afroshazam_db">
+  <tables name="artiste">
+    <columns name="id" sqlType="INT" isPrimaryKey="true"/>
+    <columns name="nom" sqlType="VARCHAR(150)"/>
+    <columns name="pays_origine" sqlType="VARCHAR(100)"/>
+  </tables>
+  <tables name="morceau">
+    <columns name="id" sqlType="INT" isPrimaryKey="true"/>
+    <columns name="titre" sqlType="VARCHAR(200)"/>
+    <columns name="duree_secondes" sqlType="INT"/>
+    <columns name="empreinte_audio" sqlType="TEXT"/>
+    <columns name="genre" sqlType="VARCHAR(50)"/>
+    <columns name="artiste_id" sqlType="INT"/>
+  </tables>
+  <tables name="parole">
+    <columns name="id" sqlType="INT" isPrimaryKey="true"/>
+    <columns name="texte" sqlType="TEXT"/>
+    <columns name="langue" sqlType="VARCHAR(50)"/>
+    <columns name="seconde_debut" sqlType="INT"/>
+    <columns name="morceau_id" sqlType="INT"/>
+  </tables>
+  <tables name="session_reconnaissance">
+    <columns name="id" sqlType="INT" isPrimaryKey="true"/>
+    <columns name="score_confiance" sqlType="FLOAT"/>
+    <columns name="extrait_audio" sqlType="TEXT"/>
+    <columns name="morceau_detecte_id" sqlType="INT"/>
+  </tables>
+</relationnel:Schema>

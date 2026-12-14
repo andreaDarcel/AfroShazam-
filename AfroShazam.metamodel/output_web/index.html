@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AfroShazam Studio — afroshazam_db</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">AS</div>
+        <div>
+          <h1>AfroShazam</h1>
+          <p>Schéma : <code>afroshazam_db</code></p>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-label">Tables générées (4)</span>
+        <nav id="table-nav">
+          <button class="nav-item" data-table="artiste" onclick="selectTable('artiste')">
+            <span class="nav-dot"></span>
+            <span class="nav-text">artiste</span>
+            <span class="nav-count" id="count-artiste">0</span>
+          </button>
+          <button class="nav-item" data-table="morceau" onclick="selectTable('morceau')">
+            <span class="nav-dot"></span>
+            <span class="nav-text">morceau</span>
+            <span class="nav-count" id="count-morceau">0</span>
+          </button>
+          <button class="nav-item" data-table="parole" onclick="selectTable('parole')">
+            <span class="nav-dot"></span>
+            <span class="nav-text">parole</span>
+            <span class="nav-count" id="count-parole">0</span>
+          </button>
+          <button class="nav-item" data-table="session_reconnaissance" onclick="selectTable('session_reconnaissance')">
+            <span class="nav-dot"></span>
+            <span class="nav-text">session_reconnaissance</span>
+            <span class="nav-count" id="count-session_reconnaissance">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-outline btn-full" onclick="openSqlModal()">
+          Voir le script SQL
+        </button>
+        <button class="btn btn-ghost btn-full" onclick="resetDemoData()">
+          Réinitialiser les données
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Interface générée par Acceleo 4</span>
+          <h2 id="active-table-title">Tableau de bord</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-box">
+            <input id="search-input" type="search" placeholder="Rechercher dans la table..." oninput="renderActiveTable()" />
+          </div>
+          <button class="btn btn-primary" onclick="openCreateModal()">
+            + Nouvel enregistrement
+          </button>
+        </div>
+      </header>
+
+      <section class="stats-grid" id="stats-grid">
+        <div class="stat-card" onclick="selectTable('artiste')">
+          <div class="stat-header">
+            <span class="stat-title">artiste</span>
+            <span class="stat-badge">3 cols</span>
+          </div>
+          <div class="stat-value" id="stat-artiste">0</div>
+          <div class="stat-meta">enregistrements</div>
+        </div>
+        <div class="stat-card" onclick="selectTable('morceau')">
+          <div class="stat-header">
+            <span class="stat-title">morceau</span>
+            <span class="stat-badge">6 cols</span>
+          </div>
+          <div class="stat-value" id="stat-morceau">0</div>
+          <div class="stat-meta">enregistrements</div>
+        </div>
+        <div class="stat-card" onclick="selectTable('parole')">
+          <div class="stat-header">
+            <span class="stat-title">parole</span>
+            <span class="stat-badge">5 cols</span>
+          </div>
+          <div class="stat-value" id="stat-parole">0</div>
+          <div class="stat-meta">enregistrements</div>
+        </div>
+        <div class="stat-card" onclick="selectTable('session_reconnaissance')">
+          <div class="stat-header">
+            <span class="stat-title">session_reconnaissance</span>
+            <span class="stat-badge">4 cols</span>
+          </div>
+          <div class="stat-value" id="stat-session_reconnaissance">0</div>
+          <div class="stat-meta">enregistrements</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 id="panel-subtitle">Données de la table</h3>
+            <p id="panel-schema-info" class="muted"></p>
+          </div>
+          <span class="pill" id="record-pill">0 ligne(s)</span>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="data-table">
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="form-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeFormModal()"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Ajouter un enregistrement</h3>
+        <button class="icon-btn" onclick="closeFormModal()">✕</button>
+      </div>
+      <form id="record-form" onsubmit="saveRecord(event)">
+        <div id="form-fields" class="form-fields"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeFormModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="sql-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeSqlModal()"></div>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>Aperçu DDL &amp; Données SQL (afroshazam_db)</h3>
+        <button class="icon-btn" onclick="closeSqlModal()">✕</button>
+      </div>
+      <pre id="sql-preview" class="sql-preview"></pre>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="copySql()">Copier le SQL</button>
+        <button type="button" class="btn btn-outline" onclick="closeSqlModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
