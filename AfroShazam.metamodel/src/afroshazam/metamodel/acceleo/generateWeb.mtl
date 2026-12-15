@@ -10,9 +10,13 @@
       <meta charset="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
       <title>AfroShazam Studio — [aSchema.name/]</title>
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
       <link rel="stylesheet" href="styles.css" />
     </head>
     <body>
+      <div class="bogolan-backdrop" aria-hidden="true"></div>
       <div class="app-shell">
         <aside class="sidebar">
           <div class="brand">
@@ -143,11 +147,11 @@
 
                   <div class="mime-actions-row">
                     <button type="button" id="btn-mic-toggle" class="btn btn-primary btn-lg" onclick="toggleMicCapture()">
-                      Démarrer le micro &amp; mimer
+                      Écouter au micro
                     </button>
                   </div>
                   <p id="mic-feedback" class="muted">
-                    Fredonnez, chantez ou sifflez l'air pendant 3 à 8 secondes, puis cliquez sur Arrêter pour retrouver les paroles.
+                    À l'écoute du rythme : fredonnez, chantez ou sifflez l'air pendant 3 à 8 secondes, puis arrêtez pour retrouver les paroles complètes.
                   </p>
                 </div>
 
@@ -342,40 +346,68 @@
 
   [file ('styles.css', overwrite, 'UTF-8')]
     :root {
-      --bg: #0b1020;
-      --surface: #131a2e;
-      --surface-2: #1b2440;
-      --border: #2a3558;
-      --text: #eef2ff;
-      --muted: #9aa7c7;
-      --accent: #f59e0b;
-      --accent-2: #10b981;
-      --danger: #ef4444;
-      --radius: 14px;
+      --bg: #0B0D12;
+      --surface: #12151E;
+      --surface-2: #181C28;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-gold: rgba(229, 169, 60, 0.36);
+      --text: #F4F4F6;
+      --muted: #9CA3AF;
+      --accent: #E5A93C;
+      --accent-2: #2EA075;
+      --terracotta: #C85A32;
+      --danger: #E05252;
+      --radius: 16px;
+      --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #1a2448, var(--bg) 60%);
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(640px circle at 90% -10%, rgba(229, 169, 60, 0.09), transparent 60%),
+        radial-gradient(520px circle at 10% 105%, rgba(200, 90, 50, 0.08), transparent 62%);
       color: var(--text);
       min-height: 100vh;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .bogolan-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23E5A93C' stroke-width='1.1'%3E%3Cpath d='M0 24 L24 0 L48 24 L24 48 Z'/%3E%3Cpath d='M48 24 L72 0 L96 24 L72 48 Z'/%3E%3Cpath d='M0 72 L24 48 L48 72 L24 96 Z'/%3E%3Cpath d='M48 72 L72 48 L96 72 L72 96 Z'/%3E%3Cpath d='M24 14 L34 24 L24 34 L14 24 Z'/%3E%3Cpath d='M72 62 L82 72 L72 82 L62 72 Z'/%3E%3Cline x1='0' y1='48' x2='96' y2='48' stroke-dasharray='4 6'/%3E%3Cline x1='48' y1='0' x2='48' y2='96' stroke-dasharray='4 6'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 96px 96px;
     }
 
     .app-shell {
+      position: relative;
+      z-index: 1;
       display: grid;
       grid-template-columns: 270px 1fr;
       min-height: 100vh;
     }
 
     .sidebar {
-      background: rgba(19, 26, 46, 0.92);
+      background: rgba(18, 21, 30, 0.92);
       border-right: 1px solid var(--border);
       padding: 24px 18px;
       display: flex;
       flex-direction: column;
       gap: 24px;
+      backdrop-filter: blur(12px);
     }
 
     .brand {
@@ -387,13 +419,15 @@
     .brand-badge {
       width: 44px;
       height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), #ea580c);
-      color: #0b1020;
-      font-weight: 800;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--terracotta));
+      color: #0B0D12;
+      font-family: var(--font-display);
+      font-weight: 700;
       display: grid;
       place-items: center;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
+      box-shadow: 0 8px 22px rgba(229, 169, 60, 0.2);
     }
 
     .brand h1 { font-size: 1.15rem; }
@@ -429,9 +463,9 @@
 
     .nav-item:hover { background: var(--surface-2); }
     .nav-item.active {
-      background: rgba(245, 158, 11, 0.14);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fde68a;
+      background: rgba(229, 169, 60, 0.14);
+      border-color: var(--border-gold);
+      color: #F6CF7D;
     }
 
     .nav-dot {
@@ -520,7 +554,7 @@
     }
 
     .stat-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .stat-card.active { border-color: var(--accent); background: #18203a; }
+    .stat-card.active { border-color: var(--border-gold); background: var(--surface-2); }
 
     .stat-header {
       display: flex;
@@ -588,8 +622,8 @@
     }
 
     .studio-panel {
-      border-color: rgba(16, 185, 129, 0.35);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+      border-color: var(--border-gold);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.36);
     }
 
     .studio-grid {
@@ -600,10 +634,10 @@
     }
 
     .mime-controls, .lyrics-result {
-      background: rgba(11, 16, 32, 0.55);
+      background: rgba(11, 13, 18, 0.68);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 14px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -882,11 +916,37 @@
       display: flex;
       gap: 10px;
       align-items: baseline;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.02);
-      font-size: 0.9rem;
-      line-height: 1.45;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.015);
+      font-size: 0.91rem;
+      line-height: 1.48;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lyric-line:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .lyric-line.lyric-highlighted {
+      background: linear-gradient(90deg, rgba(229, 169, 60, 0.2), rgba(200, 90, 50, 0.09));
+      border-color: var(--border-gold);
+      box-shadow: inset 3px 0 0 var(--accent);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .lyric-instant-tag {
+      margin-left: auto;
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #0B0D12;
+      white-space: nowrap;
     }
 
     .lyric-time {
@@ -972,13 +1032,13 @@
     .btn-full { width: 100%; }
     .btn-lg { padding: 12px 20px; font-size: 0.94rem; }
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #f97316);
-      color: #0b1020;
+      background: linear-gradient(135deg, var(--accent), var(--terracotta));
+      color: #0B0D12;
     }
     .btn-primary:hover { filter: brightness(1.08); }
     .btn-emerald {
-      background: linear-gradient(135deg, var(--accent-2), #059669);
-      color: #04130e;
+      background: linear-gradient(135deg, var(--accent), #D48D26);
+      color: #0B0D12;
     }
     .btn-emerald:hover { filter: brightness(1.08); }
     .btn-outline {
@@ -1116,7 +1176,7 @@
     const STORAGE_KEY = "afroshazam_db_state_" + SCHEMA.name;
     const SEED_VERSION_KEY = STORAGE_KEY + "_seed_v";
     const CUSTOM_PROFILES_KEY = "afroshazam_custom_profiles_" + SCHEMA.name;
-    const CURRENT_SEED_VERSION = "2";
+    const CURRENT_SEED_VERSION = "3";
 
     const GENRE_PROFILES = {
       BIKUTSI: {
@@ -1232,15 +1292,21 @@
           { id: 1, texte: "Il ne fallait pas jouer avec mon coeur", langue: "Français", seconde_debut: 18, morceau_id: 1 },
           { id: 2, texte: "Fallait pas me promettre la lune", langue: "Français", seconde_debut: 34, morceau_id: 1 },
           { id: 3, texte: "Le rythme du bikutsi résonne jusqu'au matin", langue: "Français", seconde_debut: 52, morceau_id: 1 },
+          { id: 13, texte: "A tara, wôôô m'ayem na wa ding ma", langue: "Ewondo", seconde_debut: 68, morceau_id: 1 },
+          { id: 14, texte: "Sur la piste dorée tout le monde reprend le refrain", langue: "Français", seconde_debut: 84, morceau_id: 1 },
           { id: 4, texte: "O si ma bwa na mba", langue: "Douala", seconde_debut: 22, morceau_id: 2 },
           { id: 5, texte: "C'est qui ça qui fait danser tout le quartier", langue: "Français", seconde_debut: 40, morceau_id: 2 },
           { id: 6, texte: "Makossa ya Douala e benga biso", langue: "Douala", seconde_debut: 64, morceau_id: 2 },
+          { id: 15, texte: "Les cuivres répondent à la basse sous les étoiles", langue: "Français", seconde_debut: 82, morceau_id: 2 },
           { id: 7, texte: "Dis-moi tout doucement sous les lumières de la ville", langue: "Français", seconde_debut: 16, morceau_id: 3 },
           { id: 8, texte: "Love me quand la mélodie s'élève dans la nuit", langue: "Français / Anglais", seconde_debut: 38, morceau_id: 3 },
+          { id: 16, texte: "Keep the rhythm moving till the sunrise arrives", langue: "English", seconde_debut: 58, morceau_id: 3 },
           { id: 9, texte: "Mon coeur reste calé sur la cadence du makossa", langue: "Français", seconde_debut: 20, morceau_id: 4 },
           { id: 10, texte: "Doucement la voix porte le refrain jusqu'à l'aube", langue: "Français", seconde_debut: 45, morceau_id: 4 },
+          { id: 17, texte: "Chaque note éclaire la mélodie que tu fredonnes", langue: "Français", seconde_debut: 68, morceau_id: 4 },
           { id: 11, texte: "On avance doucement", langue: "Français", seconde_debut: 15, morceau_id: 5 },
-          { id: 12, texte: "Do le dab sur le tempo qui monte en puissance", langue: "Français", seconde_debut: 32, morceau_id: 5 }
+          { id: 12, texte: "Do le dab sur le tempo qui monte en puissance", langue: "Français", seconde_debut: 32, morceau_id: 5 },
+          { id: 18, texte: "To bina malamu na rythme ya mboka", langue: "Lingala", seconde_debut: 50, morceau_id: 5 }
         );
       }
       if (seed.session_reconnaissance) {
@@ -1262,6 +1328,7 @@
     let currentMatchedAlternatives = ['['/][']'/];
     let lastMatchInfo = null;
     let lastCapturedFeatures = null;
+    let highlightedLyricId = null;
 
     let micStream = null;
     let micAudioCtx = null;
@@ -1301,7 +1368,7 @@
           }
         });
       }
-      if (existing.parole && fresh.parole && existing.parole.length <= 2) {
+      if (existing.parole && fresh.parole && existing.parole.length < fresh.parole.length) {
         let nextId = existing.parole.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
         fresh.parole.forEach(fp => {
           const dup = existing.parole.some(ep => ep.morceau_id === fp.morceau_id && ep.texte === fp.texte);
@@ -1836,8 +1903,24 @@
       lastMatchInfo = {
         confidence: matchResult.confidence,
         methodLabel: matchResult.methodLabel,
-        analysisNote: matchResult.analysisNote
+        analysisNote: matchResult.analysisNote,
+        capturedSec: matchResult.capturedSec ?? null
       };
+      const allParoles = getParolesForMorceau(morceau.id);
+      if (typeof matchResult.capturedLyricId === "number") {
+        highlightedLyricId = matchResult.capturedLyricId;
+      } else if (typeof matchResult.capturedSec === "number" && allParoles.length > 0) {
+        let bestP = allParoles['['/]0[']'/];
+        allParoles.forEach(p => {
+          if (Number(p.seconde_debut) <= matchResult.capturedSec + 0.5) bestP = p;
+        });
+        highlightedLyricId = bestP.id;
+      } else if (allParoles.length > 0) {
+        const midIdx = Math.min(allParoles.length - 1, Math.floor(allParoles.length / 3));
+        highlightedLyricId = allParoles['['/]midIdx[']'/].id;
+      } else {
+        highlightedLyricId = null;
+      }
 
       const artiste = getArtisteForMorceau(morceau);
       document.getElementById("result-empty").classList.add("hidden");
@@ -1925,13 +2008,25 @@
         return;
       }
 
-      box.innerHTML = paroles.map(p =>
-        "<div class='lyric-line'>" +
-        (includeTs ? "<span class='lyric-time'>['['/]" + formatTimestamp(p.seconde_debut) + "[']'/]</span>" : "") +
-        "<span class='lyric-lang'>" + escapeHtml(String(p.langue || "")) + "</span>" +
-        "<span>" + escapeHtml(String(p.texte || "")) + "</span>" +
-        "</div>"
-      ).join("");
+      box.innerHTML = paroles.map(p => {
+        const isLit = highlightedLyricId !== null && Number(p.id) === Number(highlightedLyricId);
+        return "<div class='lyric-line" + (isLit ? " lyric-highlighted" : "") + "' data-lyric-id='" + Number(p.id) + "' onclick='focusLyricLine(" + Number(p.id) + ")'>" +
+          (includeTs ? "<span class='lyric-time'>['['/]" + formatTimestamp(p.seconde_debut) + "[']'/]</span>" : "") +
+          "<span class='lyric-lang'>" + escapeHtml(String(p.langue || "")) + "</span>" +
+          "<span>" + escapeHtml(String(p.texte || "")) + "</span>" +
+          (isLit ? "<span class='lyric-instant-tag'>Instant capté</span>" : "") +
+          "</div>";
+      }).join("");
+
+      const activeLine = box.querySelector(".lyric-highlighted");
+      if (activeLine && typeof activeLine.scrollIntoView === "function") {
+        activeLine.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function focusLyricLine(lyricId) {
+      highlightedLyricId = lyricId;
+      refreshMatchedLyricsDisplay();
     }
 
     function openAddLyricForCurrentSong() {
@@ -2255,9 +2350,9 @@
       const canvas = document.getElementById("mime-visualizer");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#0b1020";
+      ctx.fillStyle = "#0B0D12";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "#2a3558";
+      ctx.strokeStyle = "rgba(229, 169, 60, 0.28)";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(0, canvas.height / 2);
@@ -2372,11 +2467,13 @@
       const data = new Float32Array(micAnalyser.fftSize);
       micAnalyser.getFloatTimeDomainData(data);
 
-      ctx.fillStyle = "#0b1020";
+      ctx.fillStyle = "#0B0D12";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      ctx.lineWidth = 2.2;
-      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = "#E5A93C";
+      ctx.shadowColor = "rgba(229, 169, 60, 0.45)";
+      ctx.shadowBlur = 8;
       ctx.beginPath();
       const step = Math.ceil(data.length / canvas.width);
       for (let x = 0; x < canvas.width; x++) {
@@ -2412,7 +2509,7 @@
 
       const btn = document.getElementById("btn-mic-toggle");
       if (btn) {
-        btn.textContent = "Démarrer le micro & mimer";
+        btn.textContent = "Écouter au micro";
         btn.classList.remove("btn-recording");
         btn.classList.add("btn-primary");
       }
@@ -2712,12 +2809,28 @@
       }
       best.score = Math.max(0.25, best.score);
       lastCapturedFeatures = null;
+
+      // Éclaire la ligne de parole la plus proche de la saisie dans les paroles complètes
+      const matchedLyrics = getParolesForMorceau(best.morceau.id);
+      let matchedLyricId = null;
+      let bestLineHits = 0;
+      matchedLyrics.forEach(p => {
+        const lineNorm = normalizeText(p.texte);
+        let lh = 0;
+        tokens.forEach(tok => { if (lineNorm.includes(tok)) lh++; });
+        if (lh > bestLineHits) {
+          bestLineHits = lh;
+          matchedLyricId = p.id;
+        }
+      });
+
       setMimeStatus("Correspondance trouvée", "pill-success");
       displayRecognitionResult({
         morceau: best.morceau,
         confidence: best.score,
         methodLabel: "Syllabes / Texte",
         analysisNote: "Correspondance textuelle & phonétique pour « " + raw.trim() + " »",
+        capturedLyricId: matchedLyricId,
         alternatives: ranked.slice(1, 4).filter(r => r.hits >= 0.25)
       }, true, "mimique_texte_" + slugifyFilename(query) + ".txt");
     }

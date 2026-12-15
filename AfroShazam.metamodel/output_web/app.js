@@ -67,7 +67,7 @@ const SCHEMA = {
 const STORAGE_KEY = "afroshazam_db_state_" + SCHEMA.name;
 const SEED_VERSION_KEY = STORAGE_KEY + "_seed_v";
 const CUSTOM_PROFILES_KEY = "afroshazam_custom_profiles_" + SCHEMA.name;
-const CURRENT_SEED_VERSION = "2";
+const CURRENT_SEED_VERSION = "3";
 
 const GENRE_PROFILES = {
   BIKUTSI: {
@@ -183,15 +183,21 @@ function buildSeedData() {
       { id: 1, texte: "Il ne fallait pas jouer avec mon coeur", langue: "Français", seconde_debut: 18, morceau_id: 1 },
       { id: 2, texte: "Fallait pas me promettre la lune", langue: "Français", seconde_debut: 34, morceau_id: 1 },
       { id: 3, texte: "Le rythme du bikutsi résonne jusqu'au matin", langue: "Français", seconde_debut: 52, morceau_id: 1 },
+      { id: 13, texte: "A tara, wôôô m'ayem na wa ding ma", langue: "Ewondo", seconde_debut: 68, morceau_id: 1 },
+      { id: 14, texte: "Sur la piste dorée tout le monde reprend le refrain", langue: "Français", seconde_debut: 84, morceau_id: 1 },
       { id: 4, texte: "O si ma bwa na mba", langue: "Douala", seconde_debut: 22, morceau_id: 2 },
       { id: 5, texte: "C'est qui ça qui fait danser tout le quartier", langue: "Français", seconde_debut: 40, morceau_id: 2 },
       { id: 6, texte: "Makossa ya Douala e benga biso", langue: "Douala", seconde_debut: 64, morceau_id: 2 },
+      { id: 15, texte: "Les cuivres répondent à la basse sous les étoiles", langue: "Français", seconde_debut: 82, morceau_id: 2 },
       { id: 7, texte: "Dis-moi tout doucement sous les lumières de la ville", langue: "Français", seconde_debut: 16, morceau_id: 3 },
       { id: 8, texte: "Love me quand la mélodie s'élève dans la nuit", langue: "Français / Anglais", seconde_debut: 38, morceau_id: 3 },
+      { id: 16, texte: "Keep the rhythm moving till the sunrise arrives", langue: "English", seconde_debut: 58, morceau_id: 3 },
       { id: 9, texte: "Mon coeur reste calé sur la cadence du makossa", langue: "Français", seconde_debut: 20, morceau_id: 4 },
       { id: 10, texte: "Doucement la voix porte le refrain jusqu'à l'aube", langue: "Français", seconde_debut: 45, morceau_id: 4 },
+      { id: 17, texte: "Chaque note éclaire la mélodie que tu fredonnes", langue: "Français", seconde_debut: 68, morceau_id: 4 },
       { id: 11, texte: "On avance doucement", langue: "Français", seconde_debut: 15, morceau_id: 5 },
-      { id: 12, texte: "Do le dab sur le tempo qui monte en puissance", langue: "Français", seconde_debut: 32, morceau_id: 5 }
+      { id: 12, texte: "Do le dab sur le tempo qui monte en puissance", langue: "Français", seconde_debut: 32, morceau_id: 5 },
+      { id: 18, texte: "To bina malamu na rythme ya mboka", langue: "Lingala", seconde_debut: 50, morceau_id: 5 }
     );
   }
   if (seed.session_reconnaissance) {
@@ -213,6 +219,7 @@ let currentMatchedMorceauId = null;
 let currentMatchedAlternatives = [];
 let lastMatchInfo = null;
 let lastCapturedFeatures = null;
+let highlightedLyricId = null;
 
 let micStream = null;
 let micAudioCtx = null;
@@ -252,7 +259,7 @@ function upgradeSeedIfNeeded(existing, fresh) {
       }
     });
   }
-  if (existing.parole && fresh.parole && existing.parole.length <= 2) {
+  if (existing.parole && fresh.parole && existing.parole.length < fresh.parole.length) {
     let nextId = existing.parole.reduce((m, r) => Math.max(m, Number(r.id || 0)), 0) + 1;
     fresh.parole.forEach(fp => {
       const dup = existing.parole.some(ep => ep.morceau_id === fp.morceau_id && ep.texte === fp.texte);
@@ -787,8 +794,24 @@ function displayRecognitionResult(matchResult, shouldAutoSaveSession, extraitLab
   lastMatchInfo = {
     confidence: matchResult.confidence,
     methodLabel: matchResult.methodLabel,
-    analysisNote: matchResult.analysisNote
+    analysisNote: matchResult.analysisNote,
+    capturedSec: matchResult.capturedSec ?? null
   };
+  const allParoles = getParolesForMorceau(morceau.id);
+  if (typeof matchResult.capturedLyricId === "number") {
+    highlightedLyricId = matchResult.capturedLyricId;
+  } else if (typeof matchResult.capturedSec === "number" && allParoles.length > 0) {
+    let bestP = allParoles[0];
+    allParoles.forEach(p => {
+      if (Number(p.seconde_debut) <= matchResult.capturedSec + 0.5) bestP = p;
+    });
+    highlightedLyricId = bestP.id;
+  } else if (allParoles.length > 0) {
+    const midIdx = Math.min(allParoles.length - 1, Math.floor(allParoles.length / 3));
+    highlightedLyricId = allParoles[midIdx].id;
+  } else {
+    highlightedLyricId = null;
+  }
 
   const artiste = getArtisteForMorceau(morceau);
   document.getElementById("result-empty").classList.add("hidden");
@@ -876,13 +899,25 @@ function refreshMatchedLyricsDisplay() {
     return;
   }
 
-  box.innerHTML = paroles.map(p =>
-    "<div class='lyric-line'>" +
-    (includeTs ? "<span class='lyric-time'>[" + formatTimestamp(p.seconde_debut) + "]</span>" : "") +
-    "<span class='lyric-lang'>" + escapeHtml(String(p.langue || "")) + "</span>" +
-    "<span>" + escapeHtml(String(p.texte || "")) + "</span>" +
-    "</div>"
-  ).join("");
+  box.innerHTML = paroles.map(p => {
+    const isLit = highlightedLyricId !== null && Number(p.id) === Number(highlightedLyricId);
+    return "<div class='lyric-line" + (isLit ? " lyric-highlighted" : "") + "' data-lyric-id='" + Number(p.id) + "' onclick='focusLyricLine(" + Number(p.id) + ")'>" +
+      (includeTs ? "<span class='lyric-time'>[" + formatTimestamp(p.seconde_debut) + "]</span>" : "") +
+      "<span class='lyric-lang'>" + escapeHtml(String(p.langue || "")) + "</span>" +
+      "<span>" + escapeHtml(String(p.texte || "")) + "</span>" +
+      (isLit ? "<span class='lyric-instant-tag'>Instant capté</span>" : "") +
+      "</div>";
+  }).join("");
+
+  const activeLine = box.querySelector(".lyric-highlighted");
+  if (activeLine && typeof activeLine.scrollIntoView === "function") {
+    activeLine.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
+function focusLyricLine(lyricId) {
+  highlightedLyricId = lyricId;
+  refreshMatchedLyricsDisplay();
 }
 
 function openAddLyricForCurrentSong() {
@@ -1206,9 +1241,9 @@ function drawIdleVisualizer() {
   const canvas = document.getElementById("mime-visualizer");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#0b1020";
+  ctx.fillStyle = "#0B0D12";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.strokeStyle = "#2a3558";
+  ctx.strokeStyle = "rgba(229, 169, 60, 0.28)";
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(0, canvas.height / 2);
@@ -1323,11 +1358,13 @@ function renderMicVisualizer() {
   const data = new Float32Array(micAnalyser.fftSize);
   micAnalyser.getFloatTimeDomainData(data);
 
-  ctx.fillStyle = "#0b1020";
+  ctx.fillStyle = "#0B0D12";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  ctx.lineWidth = 2.2;
-  ctx.strokeStyle = "#10b981";
+  ctx.lineWidth = 2.4;
+  ctx.strokeStyle = "#E5A93C";
+  ctx.shadowColor = "rgba(229, 169, 60, 0.45)";
+  ctx.shadowBlur = 8;
   ctx.beginPath();
   const step = Math.ceil(data.length / canvas.width);
   for (let x = 0; x < canvas.width; x++) {
@@ -1363,7 +1400,7 @@ function cleanupMicResources() {
 
   const btn = document.getElementById("btn-mic-toggle");
   if (btn) {
-    btn.textContent = "Démarrer le micro & mimer";
+    btn.textContent = "Écouter au micro";
     btn.classList.remove("btn-recording");
     btn.classList.add("btn-primary");
   }
@@ -1663,12 +1700,28 @@ function analyzeTextMime() {
   }
   best.score = Math.max(0.25, best.score);
   lastCapturedFeatures = null;
+
+  // Éclaire la ligne de parole la plus proche de la saisie dans les paroles complètes
+  const matchedLyrics = getParolesForMorceau(best.morceau.id);
+  let matchedLyricId = null;
+  let bestLineHits = 0;
+  matchedLyrics.forEach(p => {
+    const lineNorm = normalizeText(p.texte);
+    let lh = 0;
+    tokens.forEach(tok => { if (lineNorm.includes(tok)) lh++; });
+    if (lh > bestLineHits) {
+      bestLineHits = lh;
+      matchedLyricId = p.id;
+    }
+  });
+
   setMimeStatus("Correspondance trouvée", "pill-success");
   displayRecognitionResult({
     morceau: best.morceau,
     confidence: best.score,
     methodLabel: "Syllabes / Texte",
     analysisNote: "Correspondance textuelle & phonétique pour « " + raw.trim() + " »",
+    capturedLyricId: matchedLyricId,
     alternatives: ranked.slice(1, 4).filter(r => r.hits >= 0.25)
   }, true, "mimique_texte_" + slugifyFilename(query) + ".txt");
 }

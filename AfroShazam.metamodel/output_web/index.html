@@ -4,9 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AfroShazam Studio — afroshazam_db</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="bogolan-backdrop" aria-hidden="true"></div>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
@@ -182,11 +186,11 @@
 
               <div class="mime-actions-row">
                 <button type="button" id="btn-mic-toggle" class="btn btn-primary btn-lg" onclick="toggleMicCapture()">
-                  Démarrer le micro &amp; mimer
+                  Écouter au micro
                 </button>
               </div>
               <p id="mic-feedback" class="muted">
-                Fredonnez, chantez ou sifflez l'air pendant 3 à 8 secondes, puis cliquez sur Arrêter pour retrouver les paroles.
+                À l'écoute du rythme : fredonnez, chantez ou sifflez l'air pendant 3 à 8 secondes, puis arrêtez pour retrouver les paroles complètes.
               </p>
             </div>
 
