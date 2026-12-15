@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AfroShazam Studio — afroshazam_db</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bogolan-backdrop" aria-hidden="true"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">AS</div>
+        <div>
+          <h1>AfroShazam</h1>
+          <p>Schéma : <code>afroshazam_db</code></p>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-label">Studio musical</span>
+        <nav class="studio-nav">
+          <button class="nav-item active" id="nav-studio" onclick="focusStudio()">
+            <span class="nav-dot nav-dot-emerald"></span>
+            <span class="nav-text">Mimer &amp; Paroles</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-label">Tables générées (4)</span>
+        <nav id="table-nav">
+          
+            <button class="nav-item" data-table="artiste" onclick="selectTable('artiste')">
+              <span class="nav-dot"></span>
+              <span class="nav-text">artiste</span>
+              <span class="nav-count" id="count-artiste">0</span>
+            </button>
+          
+            <button class="nav-item" data-table="morceau" onclick="selectTable('morceau')">
+              <span class="nav-dot"></span>
+              <span class="nav-text">morceau</span>
+              <span class="nav-count" id="count-morceau">0</span>
+            </button>
+          
+            <button class="nav-item" data-table="parole" onclick="selectTable('parole')">
+              <span class="nav-dot"></span>
+              <span class="nav-text">parole</span>
+              <span class="nav-count" id="count-parole">0</span>
+            </button>
+          
+            <button class="nav-item" data-table="session_reconnaissance" onclick="selectTable('session_reconnaissance')">
+              <span class="nav-dot"></span>
+              <span class="nav-text">session_reconnaissance</span>
+              <span class="nav-count" id="count-session_reconnaissance">0</span>
+            </button>
+          
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-outline btn-full" onclick="openSqlModal()">
+          Voir le script SQL
+        </button>
+        <button class="btn btn-ghost btn-full" onclick="resetDemoData()">
+          Réinitialiser les données
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Interface générée par Acceleo 4</span>
+          <h2 id="active-table-title">Tableau de bord</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="search-box">
+            <input id="search-input" type="search" placeholder="Rechercher dans la table..." oninput="renderActiveTable()" />
+          </div>
+          <button class="btn btn-emerald" onclick="focusStudio(true)">
+            Mimer une musique
+          </button>
+          <button class="btn btn-primary" onclick="openCreateModal()">
+            + Nouvel enregistrement
+          </button>
+        </div>
+      </header>
+
+      <section class="stats-grid" id="stats-grid">
+        
+          <div class="stat-card" onclick="selectTable('artiste')">
+            <div class="stat-header">
+              <span class="stat-title">artiste</span>
+              <span class="stat-badge">3 cols</span>
+            </div>
+            <div class="stat-value" id="stat-artiste">0</div>
+            <div class="stat-meta">enregistrements</div>
+          </div>
+        
+          <div class="stat-card" onclick="selectTable('morceau')">
+            <div class="stat-header">
+              <span class="stat-title">morceau</span>
+              <span class="stat-badge">6 cols</span>
+            </div>
+            <div class="stat-value" id="stat-morceau">0</div>
+            <div class="stat-meta">enregistrements</div>
+          </div>
+        
+          <div class="stat-card" onclick="selectTable('parole')">
+            <div class="stat-header">
+              <span class="stat-title">parole</span>
+              <span class="stat-badge">5 cols</span>
+            </div>
+            <div class="stat-value" id="stat-parole">0</div>
+            <div class="stat-meta">enregistrements</div>
+          </div>
+        
+          <div class="stat-card" onclick="selectTable('session_reconnaissance')">
+            <div class="stat-header">
+              <span class="stat-title">session_reconnaissance</span>
+              <span class="stat-badge">4 cols</span>
+            </div>
+            <div class="stat-value" id="stat-session_reconnaissance">0</div>
+            <div class="stat-meta">enregistrements</div>
+          </div>
+        
+      </section>
+
+      <section class="panel studio-panel" id="mime-studio">
+        <div class="panel-header">
+          <div>
+            <h3>Reconnaissance par mimique &amp; Export de paroles</h3>
+            <p class="muted">Fredonnez au micro, tapez le rythme et la mélodie ou importez un extrait pour retrouver les paroles et les télécharger en <code>.txt</code>.</p>
+          </div>
+          <div class="studio-header-right">
+            <label class="inline-check" title="Enregistre automatiquement la reconnaissance dans la table session_reconnaissance">
+              <input type="checkbox" id="auto-save-session" checked />
+              <span>Sauvegarder session</span>
+            </label>
+            <span class="pill" id="mime-status-pill">Prêt</span>
+          </div>
+        </div>
+
+        <div class="studio-grid">
+          <div class="mime-controls">
+            <div class="mode-tabs" role="tablist">
+              <button type="button" class="mode-tab active" data-mode="mic" onclick="switchMimeMode('mic')">
+                Micro (Fredonner)
+              </button>
+              <button type="button" class="mode-tab" data-mode="tap" onclick="switchMimeMode('tap')">
+                Rythme &amp; Mélodie
+              </button>
+              <button type="button" class="mode-tab" data-mode="file" onclick="switchMimeMode('file')">
+                Audio / Syllabes
+              </button>
+            </div>
+
+            <div id="mode-mic" class="mime-mode-pane">
+              <div class="visualizer-wrap">
+                <canvas id="mime-visualizer" width="540" height="108"></canvas>
+              </div>
+
+              <div class="telemetry-grid">
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Fréquence</span>
+                  <strong id="live-freq">-- Hz</strong>
+                </div>
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Tempo estimé</span>
+                  <strong id="live-bpm">-- BPM</strong>
+                </div>
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Contour</span>
+                  <strong id="live-contour">--</strong>
+                </div>
+                <div class="telemetry-item">
+                  <span class="telemetry-label">Durée</span>
+                  <strong id="live-duration">0.0 s</strong>
+                </div>
+              </div>
+
+              <div class="mime-actions-row">
+                <button type="button" id="btn-mic-toggle" class="btn btn-primary btn-lg" onclick="toggleMicCapture()">
+                  Écouter au micro
+                </button>
+              </div>
+              <p id="mic-feedback" class="muted">
+                À l'écoute du rythme : fredonnez, chantez ou sifflez l'air pendant 3 à 8 secondes, puis arrêtez pour retrouver les paroles complètes.
+              </p>
+            </div>
+
+            <div id="mode-tap" class="mime-mode-pane hidden">
+              <p class="muted tap-hint">
+                Sans micro : mimez la mélodie avec les touches <strong>1</strong> (Grave), <strong>2</strong> (Moyen), <strong>3</strong> (Aigu) ou battez le rythme avec <strong>Espace</strong>.
+              </p>
+
+              <div class="melody-pads">
+                <button type="button" class="pad-btn pad-low" onclick="registerTap(-4, 'Grave')">
+                  <span class="pad-title">Grave</span>
+                  <span class="pad-key">Touche 1 / ↓</span>
+                </button>
+                <button type="button" class="pad-btn pad-mid" onclick="registerTap(0, 'Moyen')">
+                  <span class="pad-title">Moyen</span>
+                  <span class="pad-key">Touche 2 / →</span>
+                </button>
+                <button type="button" class="pad-btn pad-high" onclick="registerTap(4, 'Aigu')">
+                  <span class="pad-title">Aigu</span>
+                  <span class="pad-key">Touche 3 / ↑</span>
+                </button>
+              </div>
+
+              <button type="button" class="pad-btn pad-rhythm" onclick="registerTap(null, 'Temps')">
+                <span>Taper le rythme (Espace ou clic)</span>
+                <span class="pad-key" id="tap-bpm-readout">0 temps • -- BPM</span>
+              </button>
+
+              <div id="tap-timeline" class="tap-timeline">
+                <span class="muted">Aucun temps enregistré pour le moment.</span>
+              </div>
+
+              <div class="mime-actions-row">
+                <button type="button" class="btn btn-primary" onclick="analyzeTaps()">
+                  Retrouver les paroles
+                </button>
+                <button type="button" class="btn btn-outline" onclick="clearTaps()">
+                  Effacer
+                </button>
+              </div>
+            </div>
+
+            <div id="mode-file" class="mime-mode-pane hidden">
+              <div class="field-group">
+                <label for="audio-file-input">Analyser un fichier audio (.wav, .mp3, .ogg, .webm)</label>
+                <input type="file" id="audio-file-input" class="file-input" accept="audio/*" onchange="handleAudioFile(event)" />
+              </div>
+
+              <div class="field-group">
+                <label for="mime-text-input">Ou décrire / mimer en syllabes ou mots retenus</label>
+                <div class="inline-input-row">
+                  <input type="text" id="mime-text-input" placeholder="Ex : fallait pas, o si ma bwa, bikutsi, makossa..." onkeydown="if(event.key==='Enter'){event.preventDefault();analyzeTextMime();}" />
+                  <button type="button" class="btn btn-primary" onclick="analyzeTextMime()">
+                    Retrouver
+                  </button>
+                </div>
+              </div>
+              <p id="file-feedback" class="muted">
+                L'analyse locale décode l'extrait audio pour extraire son tempo et sa courbe mélodique.
+              </p>
+            </div>
+          </div>
+
+          <div class="lyrics-result">
+            <div id="result-empty" class="result-empty">
+              <h4>Paroles retrouvées</h4>
+              <p class="muted">
+                Mimez une musique à gauche pour identifier le morceau correspondant et télécharger ses paroles au format <code>.txt</code>.
+              </p>
+              <div class="quick-lookup">
+                <label for="quick-song-select">Ou consulter un morceau du catalogue :</label>
+                <div class="inline-input-row">
+                  <select id="quick-song-select"></select>
+                  <button type="button" class="btn btn-outline" onclick="inspectSelectedSong()">
+                    Afficher
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="result-content" class="result-content hidden">
+              <div class="result-song-header">
+                <div>
+                  <span class="eyebrow" id="res-genre">GENRE</span>
+                  <h4 id="res-title">Titre du morceau</h4>
+                  <p class="muted" id="res-artist">Artiste • Durée</p>
+                </div>
+                <div class="confidence-box">
+                  <span class="confidence-badge" id="res-confidence">0%</span>
+                  <span class="muted" id="res-method">Mimique</span>
+                </div>
+              </div>
+
+              <p class="analysis-note" id="res-analysis"></p>
+
+              <div class="result-toolbar">
+                <button type="button" id="btn-download-txt" class="btn btn-emerald" onclick="downloadFoundLyrics()">
+                  Télécharger les paroles (.txt)
+                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="copyFoundLyrics()">
+                  Copier
+                </button>
+                <label class="inline-check">
+                  <input type="checkbox" id="include-timestamps" checked onchange="refreshMatchedLyricsDisplay()" />
+                  <span>Repères [mm:ss]</span>
+                </label>
+              </div>
+
+              <div id="res-lyrics-list" class="lyrics-box"></div>
+
+              <div id="res-alternatives-wrap" class="alternatives-wrap hidden">
+                <span class="nav-label">Autres correspondances possibles</span>
+                <div id="res-alternatives" class="alternatives-list"></div>
+              </div>
+
+              <div id="res-calibrate-wrap" class="calibrate-wrap hidden">
+                <span class="muted">Associer cette mimique à un autre morceau pour améliorer les prochaines reconnaissances :</span>
+                <div class="inline-input-row">
+                  <select id="calibrate-song-select"></select>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="calibrateCurrentMime()">
+                    Mémoriser
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h3 id="panel-subtitle">Données de la table</h3>
+            <p id="panel-schema-info" class="muted"></p>
+          </div>
+          <div class="panel-header-actions">
+            <button type="button" id="btn-export-table-lyrics" class="btn btn-emerald btn-sm hidden" onclick="downloadDisplayedParolesTxt()">
+              Télécharger les paroles (.txt)
+            </button>
+            <span class="pill" id="record-pill">0 ligne(s)</span>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="data-table">
+            <thead id="table-head"></thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="form-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeFormModal()"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Ajouter un enregistrement</h3>
+        <button class="icon-btn" onclick="closeFormModal()">✕</button>
+      </div>
+      <form id="record-form" onsubmit="saveRecord(event)">
+        <div id="form-fields" class="form-fields"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeFormModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="sql-modal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeSqlModal()"></div>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3>Aperçu DDL &amp; Données SQL (afroshazam_db)</h3>
+        <button class="icon-btn" onclick="closeSqlModal()">✕</button>
+      </div>
+      <pre id="sql-preview" class="sql-preview"></pre>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="copySql()">Copier le SQL</button>
+        <button type="button" class="btn btn-outline" onclick="closeSqlModal()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+  

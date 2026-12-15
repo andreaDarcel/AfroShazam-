@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<afroshazam:Plateforme
+    xmi:version="2.0"
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:afroshazam="http://enspd.cm/afroshazam">
+  <artistes
+      nom="Coco Argentée"
+      paysOrigine="Cameroun"/>
+  <artistes
+      nom="Petit Pays"
+      paysOrigine="Cameroun"/>
+  <morceaux
+      titre="Fallait pas"
+      dureeSecondes="245"
+      empreinteAudio="fp_bikutsi_98a7f6e5"
+      genre="BIKUTSI"
+      interpretes="//@artistes.0">
+    <paroles
+        texte="Il ne fallait pas jouer avec mon coeur"
+        langue="Français"
+        secondeDebut="18"/>
+    <paroles
+        texte="Fallait pas me promettre la lune"
+        langue="Français"
+        secondeDebut="34"/>
+  </morceaux>
+  <morceaux
+      titre="C'est qui ça"
+      dureeSecondes="310"
+      empreinteAudio="fp_makossa_44b2c1d0"
+      genre="MAKOSSA"
+      interpretes="//@artistes.1">
+    <paroles
+        texte="O si ma bwa na mba"
+        langue="Douala"
+        secondeDebut="22"/>
+  </morceaux>
+  <sessions
+      scoreConfiance="0.96"
+      extraitAudio="sample_audio_clip_01.wav"
+      morceauDetecte="//@morceaux.0"/>
+</afroshazam:Plateforme>

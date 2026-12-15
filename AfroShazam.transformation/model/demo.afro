@@ -1,0 +1,12 @@
+plateforme {
+	artiste "Daphne" pays "Cameroun"
+	artiste "Tenor" pays "Cameroun"
+
+	morceau "Love Me" genre AFROBEATS duree 220 empreinte "fp_loveme_001" par "Tenor" {
+	}
+
+	morceau "Calee" genre MAKOSSA duree 245 empreinte "fp_calee_002" par "Daphne" {
+	}
+
+	session extrait "extrait_loveme_10s.wav" score 0.94 match "Love Me"
+}

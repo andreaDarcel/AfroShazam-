@@ -1,0 +1,25 @@
+Manifest-Version: 1.0
+Automatic-Module-Name: org.enspd.afroshazam.dsl
+Bundle-ManifestVersion: 2
+Bundle-Name: org.enspd.afroshazam.dsl
+Bundle-Vendor: My Company
+Bundle-Version: 1.0.0.qualifier
+Bundle-SymbolicName: org.enspd.afroshazam.dsl; singleton:=true
+Bundle-ActivationPolicy: lazy
+Require-Bundle: org.enspd.afroshazam.model,
+ org.eclipse.xtext,
+ org.eclipse.xtext.xbase,
+ org.eclipse.equinox.common;bundle-version="3.19.0",
+ org.eclipse.xtext.xbase.lib;bundle-version="2.44.0",
+ org.antlr.runtime;bundle-version="[3.2.0,3.2.1)"
+Bundle-RequiredExecutionEnvironment: JavaSE-25
+Export-Package: org.enspd.afroshazam.dsl.services,
+ org.enspd.afroshazam.dsl.generator,
+ org.enspd.afroshazam.dsl.parser.antlr.internal,
+ org.enspd.afroshazam.dsl,
+ org.enspd.afroshazam.dsl.parser.antlr,
+ org.enspd.afroshazam.dsl.scoping,
+ org.enspd.afroshazam.dsl.serializer,
+ org.enspd.afroshazam.dsl.formatting2,
+ org.enspd.afroshazam.dsl.validation
+Import-Package: org.apache.log4j

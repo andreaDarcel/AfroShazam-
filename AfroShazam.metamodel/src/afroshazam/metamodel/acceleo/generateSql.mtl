@@ -1,0 +1,19 @@
+[comment encoding = UTF-8 /]
+[module generateSql('http://www.enspd.cm/relationnel')/]
+
+[comment @main/]
+[template public generateElement(aSchema : Relationnel::Schema)]
+  [file (aSchema.name + '.sql', overwrite, 'UTF-8')]
+    -- Script DDL généré automatiquement par Acceleo 4 pour [aSchema.name/]
+    CREATE DATABASE IF NOT EXISTS [aSchema.name/];
+    USE [aSchema.name/];
+
+    [for (t : Relationnel::Table | aSchema.tables)]
+      CREATE TABLE IF NOT EXISTS [t.name/] (
+      [for (c : Relationnel::Column | t.columns) separator(',\n')]
+            [c.name/] [c.sqlType/][if (c.isPrimaryKey)] PRIMARY KEY AUTO_INCREMENT[else] NOT NULL[/if][/for]
+      );
+
+    [/for]
+  [/file]
+[/template]

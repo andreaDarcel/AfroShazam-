@@ -1,0 +1,20 @@
+import 'Afroshazam.ecore'
+
+package afroshazam
+
+context Morceau
+inv dureePositive:
+	self.dureeSecondes > 0
+
+inv auMoinsUnInterprete:
+	self.interpretes->notEmpty()
+
+context Parole
+inv secondeDebutValide:
+	self.secondeDebut >= 0
+
+context SessionReconnaissance
+inv scoreValide:
+	self.scoreConfiance >= 0.0 and self.scoreConfiance <= 1.0
+
+endpackage

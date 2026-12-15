@@ -1,0 +1,60 @@
+{
+  "tracks": [
+    {
+      "code": "afro-fallait-pas",
+      "titre": "Fallait pas",
+      "genre": "BIKUTSI",
+      "duree_secondes": 245,
+      "default_language": "fr",
+      "audio_file": "fallait_pas_demo.wav",
+      "lrc_file": "lyrics/fallait_pas.lrc",
+      "bpm": 142,
+      "contour": [-2.8, -1.2, 1.5, 3.2, 3.2, 1.5, 0.2, -1.8, -2.5, -0.5, 2.0, 3.8, 2.2, 0.5, -1.2, -2.2, 0.0, 2.5, 4.0, 2.5, 0.8, -1.0, -2.0, -1.2],
+      "artistes": [
+        { "nom": "Coco Argentée", "pays_origine": "CM" }
+      ]
+    },
+    {
+      "code": "afro-cest-qui-ca",
+      "titre": "C'est qui ça",
+      "genre": "MAKOSSA",
+      "duree_secondes": 310,
+      "default_language": "dua",
+      "audio_file": "cest_qui_ca_demo.wav",
+      "lrc_file": "lyrics/cest_qui_ca.lrc",
+      "bpm": 118,
+      "contour": [1.0, 1.0, -0.8, -2.5, -0.8, 1.0, 3.0, 1.2, -0.5, -2.2, -0.5, 1.0, 1.5, 0.2, -1.5, -2.0, 0.0, 2.2, 3.2, 1.5, -0.5, -1.8, -0.2, 0.8],
+      "artistes": [
+        { "nom": "Petit Pays", "pays_origine": "CM" }
+      ]
+    },
+    {
+      "code": "afro-calee",
+      "titre": "Calée",
+      "genre": "MAKOSSA",
+      "duree_secondes": 245,
+      "default_language": "fr",
+      "audio_file": "calee_demo.wav",
+      "lrc_file": "lyrics/calee.lrc",
+      "bpm": 88,
+      "contour": [-3.2, -2.0, -0.5, 1.2, 2.8, 3.8, 2.8, 1.2, -0.5, -1.8, -0.8, 0.8, 2.0, 0.5, -1.2, -2.5, -1.5, 0.2, 2.2, 3.5, 2.2, 0.4, -1.0, -1.8],
+      "artistes": [
+        { "nom": "Daphne", "pays_origine": "CM" }
+      ]
+    },
+    {
+      "code": "afro-do-le-dab",
+      "titre": "Do Le Dab",
+      "genre": "AFROBEATS",
+      "duree_secondes": 210,
+      "default_language": "fr",
+      "audio_file": "do_le_dab_demo.wav",
+      "lrc_file": "lyrics/do_le_dab.lrc",
+      "bpm": 128,
+      "contour": [2.8, 2.8, -1.2, -1.2, 2.8, 2.8, 1.0, -1.0, -2.8, -1.0, 1.0, 2.8, 2.5, -1.0, -1.5, 2.5, 2.5, 0.5, -1.2, -2.5, -0.8, 1.2, 2.2, 0.5],
+      "artistes": [
+        { "nom": "Tenor", "pays_origine": "CM" }
+      ]
+    }
+  ]
+}
