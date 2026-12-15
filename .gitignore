@@ -7,3 +7,12 @@ org.enspd.afroshazam.atl/
 **/test-bin/
 **/*.class
 *.log
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+app/backend/db.sqlite3*
+app/media/recordings/*
+!app/media/recordings/.gitkeep
+**/node_modules/
+app/frontend/dist/
+
